@@ -1,0 +1,52 @@
+{
+  "id": "pages",
+  "name": "Pages",
+  "version": "1.0.0",
+  "author": "Zrzur",
+  "license": "PolyForm-Perimeter-1.0.0",
+  "icon": "art/icon.png",
+  "description": "Your own pages for the panel: imprint, privacy, terms, rules and help, linked where people look, with agreement when you ask for it.",
+  "provider": "Pages\\PagesProvider",
+  "autoload": {
+    "Pages\\": "php/"
+  },
+  "requires": {
+    "panel": "^2.0",
+    "php": "^8.4",
+    "sdk": "^2.0"
+  },
+  "ui": {
+    "entry": "dist/client.js",
+    "mode": "native",
+    "prefix": "pagesx",
+    "screens": [
+      {
+        "id": "admin",
+        "area": "admin",
+        "path": "pages",
+        "nav": {
+          "label": "Pages",
+          "icon": "file-text",
+          "order": 48
+        }
+      },
+      {
+        "id": "entry",
+        "area": "admin",
+        "path": "pages/$page"
+      }
+    ]
+  },
+  "keywords": [
+    "imprint",
+    "privacy",
+    "terms",
+    "rules",
+    "help pages"
+  ],
+  "routes": {
+    "root": [
+      "pages"
+    ]
+  }
+}
