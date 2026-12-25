@@ -6,6 +6,7 @@ namespace Pages;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Pterodactyl\Models\User;
 
 /**
@@ -20,6 +21,9 @@ final class Pages
     public const array KINDS = ['imprint', 'privacy', 'terms', 'rules', 'help', 'empty'];
 
     private const string CACHE = 'pagesx:live';
+
+    /** Changes with every change of a page and is part of the name above. */
+    private const string STAMP = 'pagesx:stamp';
 
     /**
      * The published page of a kind that the reader may open, or null.
@@ -106,7 +110,8 @@ final class Pages
     /** The published pages, in the owner's order, without their texts. */
     public static function live(): array
     {
-        return Cache::remember(self::CACHE, 300, fn (): array => DB::table('pagesx_pages as p')
+        // The stamp is read before the database: who reads while somebody saves keeps the old list under the old name, where nobody looks any more.
+        return Cache::remember(self::CACHE.':'.self::stamp(), 300, fn (): array => DB::table('pagesx_pages as p')
             ->join('pagesx_versions as v', fn ($join) => $join->on('v.page_id', '=', 'p.id')->on('v.number', '=', 'p.version'))
             ->where('p.published', true)->orderBy('p.position')->orderBy('p.id')
             ->get(['p.id', 'p.kind', 'p.slug', 'p.audience', 'p.footer', 'p.menu', 'p.signin', 'p.noindex', 'p.dated', 'p.must', 'p.agree_from', 'p.version', 'v.texts', 'v.main', 'v.created_at'])
@@ -118,9 +123,22 @@ final class Pages
             ])->all());
     }
 
+    /** Only after the change is written: whoever reads in between must not keep the old list under the new name. */
     public static function changed(): void
     {
-        Cache::forget(self::CACHE);
+        DB::afterCommit(static fn () => Cache::forever(self::STAMP, Str::random(12)));
+    }
+
+    /** By chance and not counted: a counter that the cache lost would begin again and find old lists. */
+    private static function stamp(): string
+    {
+        $stamp = Cache::get(self::STAMP);
+        if (! is_string($stamp)) {
+            Cache::add(self::STAMP, Str::random(12));
+            $stamp = (string) Cache::get(self::STAMP);
+        }
+
+        return $stamp;
     }
 
     public static function may(array $page, ?User $reader): bool

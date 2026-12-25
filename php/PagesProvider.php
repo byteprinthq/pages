@@ -21,7 +21,10 @@ final class PagesProvider extends ExtensionProvider
         // The activity log of the panel only reads its own language files. This adds ours.
         $this->app->make('translation.loader')->addPath($this->extensionPath('resources', 'activity'));
 
-        $this->registerApiRoutes();
+        // Only for our own addresses: routes nobody asks for make every page of the panel slower.
+        if (OwnRoutes::needed($this->id())) {
+            $this->registerApiRoutes();
+        }
         $this->registerRootRoutes($this->extensionPath('routes', 'root.php'));
         $this->app->make('router')->pushMiddlewareToGroup('client-api', Gate::class);
 
@@ -31,7 +34,7 @@ final class PagesProvider extends ExtensionProvider
                     Schema::dropIfExists("pagesx_$table");
                 }
                 DB::table('migrations')->where('migration', '2026_12_24_000000_create_pagesx_tables')->delete();
-                Cache::forget('pagesx:live');
+                Cache::forget('pagesx:stamp');
             }
         });
     }

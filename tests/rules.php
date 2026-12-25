@@ -148,6 +148,20 @@ try {
     DB::table('pagesx_agreements')->where('page_id', $id)->delete();
     DB::table('pagesx_agreements')->insert(['user_id' => $admin->id, 'page_id' => null, 'slug' => "gone-$tag", 'title' => 'gone', 'version' => 1, 'language' => 'en', 'how' => 'signin', 'agreed_at' => now()]);
     $see('agreements of removed pages can still be had', true, $ask($admin, 'GET', "$a/pages")[1]['agreements'] ?? false);
+    // Somebody reads the list, and it is changed between his question to the database and his writing it down: nobody may get the old one after that.
+    $there = fn (): bool => in_array($id, array_column(Pages::live(), 'id'), true);
+    Pages::changed();
+    $between = 0;
+    DB::listen(function ($query) use (&$between, $ask, $admin, $a, $id): void {
+        if ($between === 0 && str_contains($query->sql, 'inner join `pagesx_versions`')) {
+            $between = $ask($admin, 'POST', "$a/pages/$id/withdraw")[0];
+        }
+    });
+    $see('the reader still has the old list', true, $there());
+    $see('withdrawn meanwhile', 200, $between);
+    $see('the next one has the new list', false, $there());
+    $ask($admin, 'POST', "$a/pages/$id/publish", ['ask' => false]);
+    $see('and it is back at once', true, $there());
     $see('withdraw', 200, $ask($admin, 'POST', "$a/pages/$id/withdraw")[0]);
     $see('withdrawn is gone', 404, $ask(null, 'GET', "/pages/test-$tag")[0]);
     $see('order', 204, $ask($admin, 'PUT', "$a/order", ['ids' => DB::table('pagesx_pages')->orderBy('position')->pluck('id')->all()])[0]);

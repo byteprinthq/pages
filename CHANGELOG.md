@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Every page of the panel starts faster: the addresses of Pages are only read when somebody asks for them
+- What was saved or published is there at once. When somebody opened a page in the same moment, the version before could stay for up to five minutes
+
 ## 1.0.1
 
 - The pages inside the panel show their words in every language. In languages other than English they could stay empty
