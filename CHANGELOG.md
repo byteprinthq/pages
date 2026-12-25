@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The pages inside the panel show their words in every language. In languages other than English they could stay empty
+
 ## 1.0.0
 
 - First version: imprint, privacy, terms, rules, help and own pages with an editor and preview, texts in seven languages, drafts and versions,

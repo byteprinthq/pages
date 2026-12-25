@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 type Say = (key: string, values?: Record<string, string | number>) => string;
 type Words = { [key: string]: string | Words };
 
-const GROUP = 'ext-pagesx::ui';
+const GROUP = 'ext-pages::ui';
 
 async function load(language: string): Promise<Words> {
     const { data } = await http.get<Record<string, Record<string, Words>>>('/locales/locale.json', { params: { locale: language, namespace: GROUP } });
