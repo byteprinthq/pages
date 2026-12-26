@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { isAxiosError } from 'axios';
 import { Button, http, Input, PageContentBlock, PanelLink, Select, Switch, toast, useNavigationBlocker, usePanelLocation, usePanelNavigate } from '@pterodactyl/sdk';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base, kinds, languages, legal, listQuery, names, pageQuery, problems, sideOf, titleOf, type Audience, type Language, type Page } from '../api';
+import { answerOf } from '../answer';
 import { Box, Choice, Field, Pending } from '../parts';
 import { useWords } from '../words';
 import { Agreements, Versions } from './History';
@@ -86,7 +86,7 @@ function Form({ page }: { page: Page }) {
             const found = problems(cause);
             setWrong(found);
             setAsking(undefined);
-            if (isAxiosError(cause) && cause.response?.status === 409) setMeanwhile(true);
+            if (answerOf(cause)?.status === 409) setMeanwhile(true);
             toast.error(found['']);
         }
         setBusy(undefined);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Smaller pages: the extension no longer brings its own copy of the request library
+
 ## 1.1.0
 
 - Short links: /go/name leads to an https address you choose, can be switched off, and counts presses without keeping who pressed

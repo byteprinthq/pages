@@ -1,6 +1,6 @@
 import { http, httpErrorToHuman } from '@pterodactyl/sdk';
 import { queryOptions } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
+import { answerOf } from './answer';
 
 export const languages = ['en', 'ar', 'de', 'fr', 'es', 'ru', 'zh-Hans'] as const;
 export type Language = (typeof languages)[number];
@@ -78,10 +78,8 @@ export const previewQuery = (body: string) =>
 /** What is wrong, field by field, and under '' what to say when no field takes it. */
 export function problems(cause: unknown): Record<string, string> {
     const found: Record<string, string> = {};
-    if (isAxiosError(cause)) {
-        for (const one of (cause.response?.data as { errors?: { detail: string; meta?: { source_field?: string } }[] } | undefined)?.errors ?? []) {
-            found[one.meta?.source_field ?? ''] ??= one.detail;
-        }
+    for (const one of answerOf<{ errors?: { detail: string; meta?: { source_field?: string } }[] }>(cause)?.data?.errors ?? []) {
+        found[one.meta?.source_field ?? ''] ??= one.detail;
     }
     found[''] ??= Object.values(found)[0] ?? httpErrorToHuman(cause);
 
