@@ -7,6 +7,7 @@ import { Pending } from '../parts';
 import { useWords } from '../words';
 import Create from './Create';
 import { download } from './download';
+import Links from './Links';
 
 export default function List() {
     const { t, dir, silent, locale } = useWords();
@@ -153,6 +154,7 @@ export default function List() {
                         </p>
                     </>
                 )}
+                {data && <Links links={data.links} root={data.base} />}
                 {making && data && (
                     <Create language={data.language} root={data.base} taken={data.pages.map((page) => page.slug)} onClose={() => setMaking(false)} />
                 )}

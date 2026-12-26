@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Short links: /go/name leads to an https address you choose, can be switched off, and counts presses without keeping who pressed
+- Pages stand sooner: the words are part of the page and no longer asked for at the panel
+
 ## 1.0.2
 
 - Every page of the panel starts faster: the addresses of Pages are only read when somebody asks for them

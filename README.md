@@ -16,6 +16,8 @@ Your own pages for a Pterodactyl v2 panel: imprint, privacy, terms, rules, help 
 - Who may see a page: everybody, people signed in, or administrators.
 - "Not for search engines" and "Show when it was last changed", for each page.
 - Agreement: a page can ask people to agree. Who agreed to which version and when is kept, can be exported as CSV and is removed with the account.
+- **Short links**: `/go/name` leads to an https address you choose, under the list of pages. Each can be switched off and shows how often it was
+  pressed. Nothing about who pressed is kept, and the target comes only from what you saved, never from the address that was asked.
 - The panel's colours, dark and light, right to left in Arabic, phone width.
 
 **No legal advice.** For imprint, privacy and terms you get an empty outline: headings, and a note under each about what usually belongs there. Notes
@@ -39,6 +41,10 @@ that applies to you; this extension neither writes legal text nor checks yours.
 ### Agreeing to a page
 
 ![The question to read and agree](art/agree.webp)
+
+### Short links
+
+![The list of short links with their addresses, whether they are on and how often they were pressed](art/links.webp)
 
 ## Install
 
@@ -89,7 +95,7 @@ activity log.
 
 ## What leaves your panel
 
-Nothing.
+Nothing. A short link sends the visitor's browser on to the address you saved; the panel itself calls nobody.
 
 ## Limits
 
@@ -98,6 +104,7 @@ Nothing.
 - "In the menu": in Roost the page stands in the menu as its other entries do. In the panel's own look it shows in the top bar from tablet width on, not on a phone.
 - Pictures are not uploaded here: use pictures that are on the panel already.
 - At most 100 pages, 60,000 characters per language.
+- At most 100 short links. Every visit that fetches a link counts, also that of a program which previews links.
 - A change of links shows to people who have the panel open within five minutes or at their next visit.
 
 ## Remove it

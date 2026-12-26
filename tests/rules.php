@@ -164,11 +164,36 @@ try {
     $see('and it is back at once', true, $there());
     $see('withdraw', 200, $ask($admin, 'POST', "$a/pages/$id/withdraw")[0]);
     $see('withdrawn is gone', 404, $ask(null, 'GET', "/pages/test-$tag")[0]);
+    // Short links.
+    $go = fn (string $name, string $query = '', string $method = 'GET'): array => $ask(null, $method, "/go/$name$query", [], ['HTTP_ACCEPT' => 'text/html']);
+    $link = ['name' => "t-$tag", 'target' => 'https://example.com/a?b=c#d', 'live' => true];
+    foreach ([['target' => 'http://example.com'], ['target' => 'javascript:alert(1)'], ['target' => '//example.com'], ['target' => 'https://a:b@example.com'], ['target' => "https://example.com/\r\nX: y"], ['target' => 'https://'], ['name' => 'Bad Name'], ['name' => '../x'], ['name' => '-x']] as $n => $wrongly) {
+        $see("a wrong link $n", 422, $ask($admin, 'POST', "$a/links", $wrongly + $link)[0]);
+    }
+    $see('nobody makes none', 401, $ask(null, 'POST', "$a/links", $link)[0]);
+    $see('a person neither', 403, $ask($person, 'POST', "$a/links", $link)[0]);
+    [$status, $made_link] = $ask($admin, 'POST', "$a/links", $link);
+    $see('a link', 201, $status);
+    $see('the name once', 422, $ask($admin, 'POST', "$a/links", $link)[0]);
+    $see('it is in the list', true, in_array("t-$tag", array_column($ask($admin, 'GET', "$a/pages")[1]['links'], 'name'), true));
+    [$status, , , $answer] = $go("t-$tag", '?to=https://evil.example&url=https://evil.example');
+    $see('leads where it was saved, whatever is asked', [302, $link['target']], [$status, $answer->headers->get('Location')]);
+    $see('no cookie, and nobody keeps the answer', [[], true], [$answer->headers->getCookies(), str_contains((string) $answer->headers->get('Cache-Control'), 'no-store')]);
+    $go("t-$tag");
+    $go("t-$tag", '', 'HEAD');
+    $see('two presses, a look at the head is none', 2, (int) DB::table('pagesx_links')->where('id', $made_link['id'])->value('presses'));
+    $see('switched off', 200, $ask($admin, 'PUT', "$a/links/{$made_link['id']}", ['live' => false] + $link)[0]);
+    $see('leads nowhere then', 404, $go("t-$tag")[0]);
+    $see('a name there is none', 404, $go("none-$tag")[0]);
+    $see('pages are not under go', 404, $go("test-$tag")[0]);
+    $see('delete it', 204, $ask($admin, 'DELETE', "$a/links/{$made_link['id']}")[0]);
+    $see('gone', 404, $ask($admin, 'DELETE', "$a/links/{$made_link['id']}")[0]);
     $see('order', 204, $ask($admin, 'PUT', "$a/order", ['ids' => DB::table('pagesx_pages')->orderBy('position')->pluck('id')->all()])[0]);
     $see('delete', 204, $ask($admin, 'DELETE', "$a/pages/$id")[0]);
     $see('deleted', 404, $ask($admin, 'GET', "$a/pages/$id")[0]);
     $see('its versions too', 0, DB::table('pagesx_versions')->where('page_id', $id)->count());
 } finally {
+    DB::table('pagesx_links')->where('name', "t-$tag")->delete();
     DB::table('pagesx_agreements')->whereIn('page_id', $made)->orWhere('slug', "gone-$tag")->delete();
     DB::table('pagesx_pages')->whereIn('id', $made)->delete();
     Pages::changed();

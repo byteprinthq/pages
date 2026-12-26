@@ -29,6 +29,14 @@ export interface Row {
     must: boolean;
     changed: string;
 }
+export interface ShortLink {
+    id: number;
+    name: string;
+    target: string;
+    live: boolean;
+    presses: number;
+    url: string;
+}
 export interface ListRow extends Row {
     titles: Partial<Record<Language, string>>;
     ahead: boolean;
@@ -62,7 +70,7 @@ const get = async <T,>(url: string, params?: object): Promise<T> => (await http.
 /** One question for everything the panel draws: the links, and what still waits for agreement. */
 export const mineQuery = (language: string) =>
     queryOptions({ queryKey: ['pagesx', 'mine', language], queryFn: () => get<Mine>('/pages/links.json', { lang: language }), staleTime: 300_000, retry: 1 });
-export const listQuery = queryOptions({ queryKey: ['pagesx', 'list'], queryFn: () => get<{ pages: ListRow[]; base: string; language: Language; agreements: boolean }>(`${base}/pages`) });
+export const listQuery = queryOptions({ queryKey: ['pagesx', 'list'], queryFn: () => get<{ pages: ListRow[]; base: string; language: Language; agreements: boolean; links: ShortLink[] }>(`${base}/pages`) });
 export const pageQuery = (id: string) => queryOptions({ queryKey: ['pagesx', 'page', id], queryFn: () => get<Page>(`${base}/pages/${id}`), enabled: /^\d+$/.test(id) });
 export const previewQuery = (body: string) =>
     queryOptions({ queryKey: ['pagesx', 'preview', body], queryFn: async () => (await http.post<{ html: string }>(`${base}/preview`, { body })).data.html, gcTime: 60_000 });

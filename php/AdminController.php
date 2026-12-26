@@ -31,7 +31,7 @@ final class AdminController
             ];
         });
 
-        return new JsonResponse(['pages' => $pages, 'base' => url('/pages'), 'language' => Words::known(null), 'agreements' => DB::table('pagesx_agreements')->exists()]);
+        return new JsonResponse(['pages' => $pages, 'base' => url('/pages'), 'language' => Words::known(null), 'agreements' => DB::table('pagesx_agreements')->exists(), 'links' => LinksController::all()]);
     }
 
     public function store(Request $request): JsonResponse

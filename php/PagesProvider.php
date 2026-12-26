@@ -25,15 +25,17 @@ final class PagesProvider extends ExtensionProvider
         if (OwnRoutes::needed($this->id())) {
             $this->registerApiRoutes();
         }
-        $this->registerRootRoutes($this->extensionPath('routes', 'root.php'));
+        // Each file under its own word: without it the panel would put both under both.
+        $this->registerRootRoutes($this->extensionPath('routes', 'root.php'), 'pages');
+        $this->registerRootRoutes($this->extensionPath('routes', 'go.php'), 'go');
         $this->app->make('router')->pushMiddlewareToGroup('client-api', Gate::class);
 
         Event::listen(function (ExtensionRemoved $removed): void {
             if ($removed->identifier === 'pages') {
-                foreach (['agreements', 'versions', 'pages'] as $table) {
+                foreach (['links', 'agreements', 'versions', 'pages'] as $table) {
                     Schema::dropIfExists("pagesx_$table");
                 }
-                DB::table('migrations')->where('migration', '2026_12_24_000000_create_pagesx_tables')->delete();
+                DB::table('migrations')->whereIn('migration', ['2026_12_24_000000_create_pagesx_tables', '2026_12_25_000000_create_pagesx_links_table'])->delete();
                 Cache::forget('pagesx:stamp');
             }
         });
